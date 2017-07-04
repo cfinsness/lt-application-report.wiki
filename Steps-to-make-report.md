@@ -106,12 +106,18 @@ with open('all_applicants_marketo_extract.csv','rU') as toppings_file:
             print "%i matches have been found for %i rows in base file" % (num_matches, num_base_rows)
 
 ```
-5. Fill in missing iDs (if necessary)
+Fill in missing iDs (if necessary)
 Look at your output spreadsheet. Sort by column K to see where there was a failure to match on marketo id. 
 Copy and paste `lead_id`s from Column C and attempt to find them again [like so](https://app-ab14.marketo.com/#SL2394317C3LA1) (make sure you have the columns in the same order.) For some reason these leads were not included in your step 3 pull.
 
-### 4. Exclude if `marketo_id` is missing. 
-These leads may have been deleted from Marketo. Update column "Exclude reason" with value of 'deleted from marketo' for those rows. 
+Prepare the file in refine
+Steps 4 onwards can be done in Google Refine. This assumes you have some working knowledge. If you don't, please visit this guide.
+
+Add column based on activity_date called activity_month, paste in expression:
+`value.toDate('MM/dd/yy','MMM-yy').toString('yyyy-MM')`
+
+### 4. Exclude deleted leads
+Facet by blank on `marketo_id` (use the second column matched from the marketo extract). Update column "Exclude reason" with value of 'deleted from marketo' for those rows. 
 
 ### 4. Exclude Tests
 Filter on email using regex `perkuto|artsy|finsness` and separately (w/o regex) `test` and `+`. 
@@ -119,10 +125,9 @@ Update column "Exclude reason" with value of 'test' for those rows.
 
 ### 5. Exclude Duplicates
 Some people will submit the same application several times within a short period and we only want to count it once. 
-1. Open file in refine. 
-2. Facet on duplicates = True for the email column
-3. Go through and flag the rows you want to exclude
-4. Filter on flags and update "Exclude reason" to be 'duplicate'.
+Facet on duplicates = True for the email column
+Go through and flag the rows you want to exclude
+Filter on flags and update "Exclude reason" to be 'duplicate'.
 
 ### 5. Create Funnel 
 
@@ -130,7 +135,7 @@ Create these columns with a value of 1 if they fit the criteria
 
 | Stage        | Criteria                                                                                |
 |--------------|-----------------------------------------------------------------------------------------|
-| Disqualified | Lifecycle is `Disqualified` or `Not in Model` -or- `Gallery Tier` or `Partner Tier` is 5 |
+| Disqualified | (Lifecycle is `Disqualified` or `Not in Model`) OR (`Gallery Tier` L is 5 and Account Tier is null) OR (Account Tier is 5 and Lifecycle is not `Sales Accepted` or `Recycled`)
 | Qualified    | Disqualified column is empty Lifecycle Stage is `Sales Accepted`                       |
 | Not Tiered   | Lifecycle is `Marketing Accepted` or `Marketing Qualified`                               |
 | Opportunity*  | Filter by Opportunity Count is not empty                                               |
@@ -141,8 +146,7 @@ Create these columns with a value of 1 if they fit the criteria
 
 ### 5. Create Final Report
 
-Convert activity_date to a month to group by. 
-`value.toDate('MM/yy','MMM-yy').toString('yyyy-MM')`
+
 
 Group by month applications per month, for each channel. 
 
