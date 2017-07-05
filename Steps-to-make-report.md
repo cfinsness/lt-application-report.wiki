@@ -73,7 +73,7 @@ For now, we are using Marketo to get this info. We are not extracting straight f
 
 Save the file as a csv called `all_applicants_marketo_extract`
 
-### 3. Join the data in one spreadsheet
+### 3. Join the data into one spreadsheet
 Run script to merge files #1 and #2 on `lead_id`
 ```
 import csv
@@ -131,7 +131,7 @@ Some people will submit the same application several times within a short period
 3. For each `primary_attribute_value`, go through and flag the rows you want to exclude. (For simplicity, we excluded every duplicate for the same type of form. In the future we can only exclude if submission is on the same day). 
 4. Filter on flags and update "Exclude reason" to be 'duplicate form submission'.
 
-### 7. Create Funnel 
+### 7. Create Qualification Funnel 
 
 Create a lifecycle column and update the stages in this order
 
@@ -154,13 +154,19 @@ If you still have some blank funnel stages, update the rest by Lifecycle alone (
 | Not in Model  | Not a Gallery                                            |
 | No lifecycle stage  | Not Yet Tiered                                            |
 
-Then create two columns for opportunity and c/w*
+### 8. Create Opportunity Columns 
+
+1. Extract opportunity data from [this SFDC report](https://artsy.my.salesforce.com/00OC0000006bhbM) 
+2. Add `closed date` and `amount` to your master spreadsheet by doing a vlookup on `marketo_id`
+3. Compare  `close_date` and `activity_date` to only count closed opps occurring after form submission (you can use the formula like `=IF(close_date>=activity_date,1,0)` )
+
+Create three columns `has opportunity` and `Closed/Won` and `Closed/Won Value`
 
 | Column       | Criteria       
 |--------------|-----------------------------------------------------------------------------------------|                                             
- Opportunity  | Filter by Opportunity Count is not empty or 0                                              |
-| Closed/Won   | Filter by Won Count is not empty or 0                                             |
-| Closed/Won Amount   | Vlookup won amounts against [this SFDC report](https://artsy.my.salesforce.com/00OC0000006bhbM)                                                                                                       |
+ Has Opportunity  | Mark true if `Opportunity Count` is not empty                                               |
+| Closed/Won   | Filter by Won Count is not empty and if closed/date happened AFTER activity_date                                             |
+| Closed/Won Value   | Only count if closed/date happened AFTER activity_date                                                                                                     |
 
 (*) WARNINGS: 
 - Our Salesforce instance is not totally clean and so you'll notice some cases where a contact is associated with the WRONG account. In those cases, if there's an opp on that account level, the contact will get credit for it. We must check these out and exclude manually.
