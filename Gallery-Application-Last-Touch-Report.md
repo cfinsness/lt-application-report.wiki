@@ -177,7 +177,7 @@ _WARNINGS:_
 - Our Salesforce instance is not totally clean and so you'll notice some cases where a contact is associated with the WRONG account. In those cases, if there's an opp on that account level, the contact will get credit for it. We must check these out and exclude manually.
 - Spot check to see if Lifecycle stages is consistent with opportunity level
 
-### 8. Create Final Report
+### 9. Create Final Report
 
 Pivot by applications per month. Ask Cat for a link to the final report / and the raw file it's worked from. 
 
