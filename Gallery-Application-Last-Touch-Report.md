@@ -119,7 +119,7 @@ with open('all_applicants_marketo_extract.csv','rU') as toppings_file:
 
 ```
 Check - 
-Look at your output spreadsheet. Sort by column K to see if there was a failure to match on marketo id. 
+Look at your output spreadsheet. Sort by column `marketo_id` to see if there was a failure to match on marketo id. 
 You can double check they actually exist in marketo by copying and paste `lead_id`s from Column C and pasting them into [this smart list](https://app-ab14.marketo.com/#SL2394317C3LA1) 
 
 ### 4. Exclude deleted leads
